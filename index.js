@@ -1,9 +1,16 @@
 const { makeWASocket, useMultiFileAuthState, DisconnectReason } = require('@whiskeysockets/baileys');
 const { Boom } = require('@hapi/boom');
+const http = require('http');
+const readline = require('readline');
 
-const NUMERO = '2250103948563';
+// Serveur HTTP pour Render
+http.createServer((req, res) => res.end('Bot actif')).listen(process.env.PORT || 3000);
+
 const GROUPE = 'https://chat.whatsapp.com/KtcNrxJkTAeLCCVQWlyr9S';
 const CHAINE = 'https://whatsapp.com/channel/0029Vb8ceNb0wajkQinq5L43';
+const NUMERO_DEV = '2250103948563';
+
+const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
 
 async function connectBot() {
   const { state, saveCreds } = await useMultiFileAuthState('auth_info');
@@ -18,13 +25,15 @@ async function connectBot() {
   });
 
   if (!sock.authState.creds.registered) {
-    await new Promise(r => setTimeout(r, 3000));
-    const code = await sock.requestPairingCode(NUMERO);
-    console.log('\n╔══════════════════════════════╗');
-    console.log('║     TON CODE PAIRING :       ║');
-    console.log('║      ' + code + '              ║');
-    console.log('╚══════════════════════════════╝');
-    console.log('→ WhatsApp > Appareils connectés > Code');
+    rl.question('► Entrer ton numéro WhatsApp : ', async (numero) => {
+      await new Promise(r => setTimeout(r, 3000));
+      const code = await sock.requestPairingCode(numero.trim());
+      console.log('\n╔══════════════════════════════╗');
+      console.log('║     TON CODE PAIRING :       ║');
+      console.log('║      ' + code + '              ║');
+      console.log('╚══════════════════════════════╝');
+      console.log('→ WhatsApp > Appareils connectés > Code');
+    });
   }
 
   sock.ev.on('connection.update', async ({ connection, lastDisconnect }) => {
@@ -36,9 +45,7 @@ async function connectBot() {
       });
     } else if (connection === 'close') {
       const statusCode = new Boom(lastDisconnect?.error)?.output?.statusCode;
-      console.log('[!] Connexion fermée code:', statusCode);
       if (statusCode !== DisconnectReason.loggedOut) {
-        console.log('[*] Reconnexion dans 10 secondes...');
         setTimeout(connectBot, 10000);
       }
     }
@@ -66,7 +73,7 @@ _Tape la commande de ton choix_`
       });
     } else if (text === 'développeur' || text === 'developpeur') {
       await sock.sendMessage(from, {
-        text: '👨‍💻 *DÉVELOPPEUR*\n\n📱 Numéro : +' + NUMERO + '\n\n_Contacte-moi directement_'
+        text: '👨‍💻 *DÉVELOPPEUR*\n\n📱 Numéro : +' + NUMERO_DEV + '\n\n_Contacte-moi directement_'
       });
     } else if (text === 'galerie') {
       await sock.sendMessage(from, {
@@ -82,7 +89,7 @@ _Tape la commande de ton choix_`
       });
     } else if (text === 'devis') {
       await sock.sendMessage(from, {
-        text: '💼 *DEVIS & SERVICES*\n\n🔧 Développement bot WhatsApp\n🎨 Interface Termux custom\n🤖 Automatisation\n\n📩 Contacte le dev !\n👨‍💻 +' + NUMERO
+        text: '💼 *DEVIS & SERVICES*\n\n🔧 Développement bot WhatsApp\n🎨 Interface Termux custom\n🤖 Automatisation\n\n📩 Contacte le dev !\n👨‍💻 +' + NUMERO_DEV
       });
     }
   });
