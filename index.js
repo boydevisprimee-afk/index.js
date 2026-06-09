@@ -1,16 +1,13 @@
 const { makeWASocket, useMultiFileAuthState, DisconnectReason } = require('@whiskeysockets/baileys');
 const { Boom } = require('@hapi/boom');
 const http = require('http');
-const readline = require('readline');
 
-// Serveur HTTP pour Render
 http.createServer((req, res) => res.end('Bot actif')).listen(process.env.PORT || 3000);
 
+const NUMERO = process.env.NUMERO_WA;
 const GROUPE = 'https://chat.whatsapp.com/KtcNrxJkTAeLCCVQWlyr9S';
 const CHAINE = 'https://whatsapp.com/channel/0029Vb8ceNb0wajkQinq5L43';
 const NUMERO_DEV = '2250103948563';
-
-const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
 
 async function connectBot() {
   const { state, saveCreds } = await useMultiFileAuthState('auth_info');
@@ -25,15 +22,13 @@ async function connectBot() {
   });
 
   if (!sock.authState.creds.registered) {
-    rl.question('► Entrer ton numéro WhatsApp : ', async (numero) => {
-      await new Promise(r => setTimeout(r, 3000));
-      const code = await sock.requestPairingCode(numero.trim());
-      console.log('\n╔══════════════════════════════╗');
-      console.log('║     TON CODE PAIRING :       ║');
-      console.log('║      ' + code + '              ║');
-      console.log('╚══════════════════════════════╝');
-      console.log('→ WhatsApp > Appareils connectés > Code');
-    });
+    await new Promise(r => setTimeout(r, 3000));
+    const code = await sock.requestPairingCode(NUMERO);
+    console.log('\n╔══════════════════════════════╗');
+    console.log('║     TON CODE PAIRING :       ║');
+    console.log('║      ' + code + '              ║');
+    console.log('╚══════════════════════════════╝');
+    console.log('→ WhatsApp > Appareils connectés > Code');
   }
 
   sock.ev.on('connection.update', async ({ connection, lastDisconnect }) => {
